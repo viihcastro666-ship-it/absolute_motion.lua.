@@ -1,0 +1,76 @@
+--!native
+--!optimize 2
+-- [[ ABSOLUTE MOTION STANDALONE - BY OQDJABOEUBOTOAQUI ]] --
+
+local P = game:GetService("Players").LocalPlayer
+local RS = game:GetService("RunService")
+local SG = game:GetService("StarterGui")
+
+-- // CONFIGURAÇÃO INICIAL
+_G.AbsoluteSpeed = 100 
+local active = false
+local image = "rbxassetid://13511105943"
+
+-- Notificação de Execução do Loadstring
+SG:SetCore("SendNotification", {
+    Title = "LUAU LOADED",
+    Text = "Movimento Absoluto por oqdjaboeubotoaqui",
+    Icon = image,
+    Duration = 5
+})
+
+-- Criar Botão Flutuante
+local Screen = Instance.new("ScreenGui", P.PlayerGui)
+Screen.Name = "AbsMotion_oqdjaboeubotoaqui"
+Screen.ResetOnSpawn = false
+
+local Btn = Instance.new("ImageButton", Screen)
+Btn.Size = UDim2.new(0, 60, 0, 60)
+Btn.Position = UDim2.new(0.02, 0, 0.4, 0)
+Btn.Image = image
+Btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Btn.Draggable = true
+Instance.new("UICorner", Btn).CornerRadius = UDim.new(1, 0)
+
+local Stroke = Instance.new("UIStroke", Btn)
+Stroke.Thickness = 3
+Stroke.Color = Color3.fromRGB(255, 0, 0)
+
+-- Lógica de Movimento Incondicional
+local function applyMotion()
+    task.spawn(function()
+        local char = P.Character or P.CharacterAdded:Wait()
+        local root = char:WaitForChild("HumanoidRootPart")
+        local hum = char:WaitForChild("Humanoid")
+        
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "AbsVelForce"
+        bv.MaxForce = Vector3.new(1e7, 0, 1e7)
+        bv.Parent = root
+        
+        while active and char.Parent do
+            bv.Velocity = hum.MoveDirection * _G.AbsoluteSpeed
+            RS.Heartbeat:Wait()
+        end
+        if bv then bv:Destroy() end
+    end)
+end
+
+-- Controle do Botão
+Btn.MouseButton1Click:Connect(function()
+    active = not active
+    if active then
+        Stroke.Color = Color3.fromRGB(0, 255, 0) -- Verde (Ativo)
+        applyMotion()
+    else
+        Stroke.Color = Color3.fromRGB(255, 0, 0) -- Vermelho (Inativo)
+    end
+end)
+
+-- Auto-reconnect ao morrer
+P.CharacterAdded:Connect(function()
+    if active then
+        task.wait(1)
+        applyMotion()
+    end
+end)
